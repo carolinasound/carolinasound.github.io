@@ -53,7 +53,7 @@ window.ALBUMS = [
       { title: 'wakeupnow!', src: 'albums/album-04/wakeupnow!.mp3' },
       { title: 'don erwin', src: 'albums/album-04/don erwin.mp3' },
       { title: 'alchoholic father', src: 'albums/album-04/alchoholic father.mp3' },
-      { title: 'atthebeach!', src: 'albums/album-04/atthebeach! .mp3' },
+      { title: 'atthebeach!', src: 'albums/album-04/atthebeach!.mp3' },
       { title: 'deja vu', src: 'albums/album-04/deja vu.mp3' },
       { title: 'shine', src: 'albums/album-04/shine.mp3' },
       { title: 'may', src: 'albums/album-04/may.mp3' },
