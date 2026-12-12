@@ -29,6 +29,7 @@
     return {
       move:  () => { const n = performance.now(); if (n - last < 40) return; last = n; tone(1500, 1150, .05, 'sine', .035); },
       ok:    () => { tone(520, 800, .13, 'sine', .07); tone(1040, 1600, .15, 'triangle', .02, .02); },
+      unlock: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, .22, 'sine', .05, i * .1)),
       back:  () => tone(760, 380, .13, 'sine', .06),
       play:  () => { tone(600, 900, .09, 'sine', .065); tone(900, 1350, .12, 'sine', .045, .07); },
       pause: () => { tone(900, 600, .09, 'sine', .065); tone(600, 400, .12, 'sine', .045, .07); },
@@ -57,11 +58,34 @@
 
   // ONE audio element for the whole site: only one song can ever play.
   const audio = $('#audio'), screen = $('#screen'), playBtn = $('#play'), vol = $('#vol');
+  // Albums with `secret: true` stay hidden until the unlock sequence is entered.
+  let unlocked = false;
+  try { unlocked = localStorage.getItem('cr-secret') === '1'; } catch (e) {}
+  const open = a => !a.secret || unlocked;
   const tracks = [], first = [];
-  albums.forEach((a, ai) => {
-    first.push(tracks.length);
-    a.tracks.forEach(t => tracks.push({ title: t.title, src: t.src, album: a, ai, missing: false }));
-  });
+  function build() {
+    tracks.length = 0; first.length = 0;
+    albums.forEach((a, ai) => {
+      first[ai] = tracks.length;
+      if (open(a)) a.tracks.forEach(t => tracks.push({ title: t.title, src: t.src, album: a, ai, missing: false }));
+    });
+  }
+  build();
+
+  // Secret: NEXT, PREVIOUS, NEXT, PREVIOUS, PAUSE
+  let seq = [];
+  function hit(k) {
+    seq.push(k); if (seq.length > 5) seq.shift();
+    if (seq.join('') !== 'npnpx' || unlocked || !albums.some(a => a.secret)) return;
+    seq = [];
+    unlocked = true;
+    try { localStorage.setItem('cr-secret', '1'); } catch (e) {}
+    const src = cur >= 0 ? tracks[cur].src : null;
+    build();
+    cur = src ? tracks.findIndex(t => t.src === src) : -1;
+    sfx.unlock();
+    if (!booting) { view = -1; render(); }
+  }
   let cur = -1, view = -1, auto = false, skips = 0;   // view -1 = album select, else album index
 
   /* ---------- CRT SCREEN ---------- */
@@ -73,7 +97,7 @@
       return;
     }
     if (view < 0) {
-      screen.innerHTML = '<ul class="tracks">' + albums.map((a, ai) =>
+      screen.innerHTML = '<ul class="tracks">' + albums.map((a, ai) => !open(a) ? '' :
         `<li><button class="tile" data-a="${ai}">${esc(a.title)}</button></li>`).join('') + '</ul>';
     } else {
       const a = albums[view];
@@ -94,6 +118,7 @@
 
   screen.addEventListener('click', e => {
     if (booting) { endBoot(); return; }
+    hit('o');
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.a !== undefined) {
@@ -171,10 +196,10 @@
     if (auto && ++skips < tracks.length) load(cur + 1, true);   // skip gaps during auto-advance only
   });
 
-  const pressPlay = () => { audio.paused ? sfx.play() : sfx.pause(); toggle(); };
+  const pressPlay = () => { if (audio.paused) { sfx.play(); hit('o'); } else { sfx.pause(); hit('x'); } toggle(); };
   playBtn.addEventListener('click', pressPlay);
-  $('#prev').addEventListener('click', () => { sfx.ok(); step(-1); });
-  $('#next').addEventListener('click', () => { sfx.ok(); step(1); });
+  $('#prev').addEventListener('click', () => { sfx.ok(); hit('p'); step(-1); });
+  $('#next').addEventListener('click', () => { sfx.ok(); hit('n'); step(1); });
   document.addEventListener('keydown', e => {
     if (booting) endBoot();
     if (e.code === 'Space' && !/^(INPUT|BUTTON|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); pressPlay(); }
@@ -214,7 +239,7 @@
     seek.style.setProperty('--p', p);
     seek.setAttribute('aria-valuenow', Math.round(p * 100));
     const ok = isFinite(audio.duration) && audio.duration > 0;
-    time.textContent = ok ? mmss(audio.currentTime) + ' / -' + mmss(audio.duration - audio.currentTime) : '00:00 / -00:00';
+    if (!booting) time.textContent = ok ? mmss(audio.currentTime) + ' / -' + mmss(audio.duration - audio.currentTime) : '00:00 / -00:00';
   };
   const seekTo = x => {
     if (!isFinite(audio.duration)) return;
@@ -236,7 +261,7 @@
   const clock = $('#clock');
   (function frame() {
     const d = new Date();
-    clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ':' + pad(d.getMilliseconds(), 3);
+    clock.textContent = booting ? 'LOADING' : pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ':' + pad(d.getMilliseconds(), 3);
     requestAnimationFrame(frame);
   })();
 
