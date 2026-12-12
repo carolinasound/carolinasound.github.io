@@ -1,4 +1,4 @@
-:root{--bg:#ebdcc8;--body:#f3f1ec;--panel:#dcdad4;--wood:#d19a55;--ink:#252525;--dim:#8a8884;--faint:rgba(37,37,37,.25);--w:18px}
+:root{--bg:#ebdcc8;--body:#f3f1ec;--panel:#dcdad4;--wood:#5b3d2c;--grain:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 5px,rgba(255,255,255,.04) 5px 6px,transparent 6px 13px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 23px),linear-gradient(var(--wood),var(--wood));--ink:#252525;--dim:#8a8884;--faint:rgba(37,37,37,.25);--w:18px}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--wood);overflow:hidden}
 body{color:var(--ink);font:14px/1.5 Consolas,"Lucida Console","Courier New",monospace;text-transform:uppercase;-webkit-text-size-adjust:100%}
@@ -7,7 +7,7 @@ button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer;border-r
 :focus-visible{outline:1px solid var(--ink);outline-offset:3px}
 
 /* DEVICE: fills the whole viewport */
-.device{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--body);border-left:var(--w) solid var(--wood);border-right:var(--w) solid var(--wood);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.device{display:flex;flex-direction:column;height:100vh;height:100dvh;background:linear-gradient(var(--body),var(--body)) padding-box,var(--grain) border-box;border-left:var(--w) solid transparent;border-right:var(--w) solid transparent;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
 /* DECK */
 .deck{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:32px;align-items:center;padding:24px 32px}
@@ -24,7 +24,7 @@ h1{margin:0 0 12px;text-transform:none;font-size:clamp(1.05rem,4.2vw,3rem);line-
 .crt.lcd{display:inline-block;flex:none;max-width:100%;border-radius:10px;padding:8px 14px;letter-spacing:.05em;text-shadow:0 0 5px rgba(235,220,200,.35)}
 .crt.lcd::after{box-shadow:inset 0 0 22px rgba(0,0,0,.6)}
 .lcd p{position:relative;margin:0;white-space:nowrap}
-#clock{font-size:clamp(.8rem,2.4vw,1.4rem);line-height:1.3}
+#clock{min-width:12ch;font-size:clamp(.8rem,2.4vw,1.4rem);line-height:1.3}
 #time{font-size:clamp(.65rem,1.6vw,.9rem);color:var(--sdim)}
 /* PROGRESS (same line-and-marker design as the volume) */
 .seek{position:relative;height:24px;margin-top:12px;cursor:pointer;touch-action:none}
