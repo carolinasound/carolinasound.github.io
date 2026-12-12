@@ -1,0 +1,81 @@
+:root{--bg:#ebdcc8;--body:#f3f1ec;--panel:#dcdad4;--wood:#d19a55;--ink:#252525;--dim:#8a8884;--faint:rgba(37,37,37,.25);--w:18px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--wood);overflow:hidden}
+body{color:var(--ink);font:14px/1.5 Consolas,"Lucida Console","Courier New",monospace;text-transform:uppercase;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer;border-radius:0}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+/* DEVICE: fills the whole viewport */
+.device{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--body);border-left:var(--w) solid var(--wood);border-right:var(--w) solid var(--wood);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* DECK */
+.deck{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:32px;align-items:center;padding:24px 32px}
+.plate{width:clamp(72px,16vh,140px);aspect-ratio:1;display:grid;place-items:center;background:var(--panel)}
+.platter{width:84%;height:84%;animation:spin 5s linear infinite;animation-play-state:paused}
+.playing .platter{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+.platter .d{fill:#fbfaf7}
+.platter .t{fill:none;stroke:var(--ink);stroke-width:2.5}
+.platter .h{fill:var(--dim)}
+.brand{min-width:0}
+h1{margin:0 0 12px;text-transform:none;font-size:clamp(1.05rem,4.2vw,3rem);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+/* CLOCK: its own small CRT */
+.crt.lcd{display:inline-block;flex:none;max-width:100%;border-radius:10px;padding:8px 14px;letter-spacing:.05em;text-shadow:0 0 5px rgba(235,220,200,.35)}
+.crt.lcd::after{box-shadow:inset 0 0 22px rgba(0,0,0,.6)}
+.lcd p{position:relative;margin:0;white-space:nowrap}
+#clock{font-size:clamp(.8rem,2.4vw,1.4rem);line-height:1.3}
+#time{font-size:clamp(.65rem,1.6vw,.9rem);color:var(--sdim)}
+/* PROGRESS (same line-and-marker design as the volume) */
+.seek{position:relative;height:24px;margin-top:12px;cursor:pointer;touch-action:none}
+.seek::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--faint)}
+.seek i{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;width:calc(var(--p,0) * 100%);background:var(--ink)}
+.seek::after{content:"";position:absolute;top:50%;width:4px;height:14px;margin-top:-7px;left:calc((100% - 4px) * var(--p,0));background:var(--ink)}
+.ctrl{display:flex;align-items:center;gap:12px}
+.ctrl button{width:48px;height:48px;display:grid;place-items:center;padding:0;background:none;border:0;color:var(--ink)}
+.ctrl button:hover{opacity:.6}
+
+/* VERTICAL VOLUME */
+.vol{position:relative;width:32px;height:88px;cursor:pointer;touch-action:none}
+.vol::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--faint)}
+.vol i{position:absolute;left:50%;bottom:0;width:2px;margin-left:-1px;height:calc(var(--f,1) * 100%);background:var(--ink)}
+.vol::after{content:"";position:absolute;left:50%;width:14px;height:4px;margin-left:-7px;bottom:calc((100% - 4px) * var(--f,1));background:var(--ink)}
+
+/* SCREEN: takes all remaining space, pure black and white */
+.bezel{flex:1;min-height:0;display:flex;margin:0 32px 32px;padding:16px;background:var(--panel)}
+.crt{--glow:#ebdcc8;--sdim:rgba(235,220,200,.5);flex:1;min-width:0;position:relative;display:flex;border-radius:20px;overflow:hidden;background:var(--ink);color:var(--glow)}
+.crt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 3px);box-shadow:inset 0 0 70px rgba(0,0,0,.6)}
+.crt :focus-visible{outline-color:var(--glow)}
+.screen{flex:1;min-width:0;overflow-y:auto;padding:32px;text-shadow:0 0 5px rgba(235,220,200,.35);scrollbar-width:thin;scrollbar-color:var(--sdim) transparent}
+.screen>*{animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.985)}}
+.back{display:block;margin-bottom:16px;padding:6px 0;background:none;border:0;text-align:left;font-size:1.25rem;font-weight:700;color:var(--glow)}
+/* STARTUP LOGO */
+.boot{position:absolute;inset:0;display:grid;place-items:center;padding:24px;animation:none}
+.boot img{display:block;height:min(420px,100%);max-width:100%;aspect-ratio:1;object-fit:contain;animation:flick 1.1s linear both}
+.boot.out{animation:off .35s ease-in forwards}
+@keyframes flick{0%{opacity:0;transform:scaleY(.02)}10%{opacity:1;transform:scaleY(.02) scaleX(.7)}30%{opacity:.4;transform:scaleY(1)}40%{opacity:1}52%{opacity:.7}60%,100%{opacity:1}}
+@keyframes off{to{opacity:0;filter:brightness(2)}}
+.tracks{list-style:none;margin:0;padding:0}
+.track,.tile{display:block;width:100%;padding:8px 0;background:none;border:0;text-align:left;font-size:1.05rem;color:var(--sdim);overflow-wrap:anywhere}
+.track:hover,.track:focus-visible,.tile:hover,.tile:focus-visible{color:var(--glow)}
+.track::before,.tile::before{content:">";display:inline-block;width:2ch;opacity:0}
+.track:hover::before,.track:focus-visible::before,.tile:hover::before,.tile:focus-visible::before{opacity:1}
+.track,.tile{transition:color .12s}
+.track.on,.tile.on{color:var(--glow);font-weight:700}
+.track.miss{opacity:.4}
+
+@media (max-width:700px){
+  :root{--w:10px}
+  .deck{gap:14px;padding:12px}
+  .ctrl{grid-column:1/-1;justify-content:space-between;gap:0}
+  .ctrl button{width:48px;height:48px}
+  .vol{height:96px;width:48px}
+  .seek{height:32px;margin-top:6px}
+  h1{margin-bottom:8px}
+  .crt.lcd{padding:6px 10px;border-radius:8px}
+  .bezel{margin:0 12px 12px;padding:8px}
+  .screen{padding:18px}
+}
+@media (max-height:520px){.plate{display:none}.deck{padding:10px 20px}.deck{grid-template-columns:minmax(0,1fr) auto}}
+@media (prefers-reduced-motion:reduce){.platter,.screen>*,.boot img{animation:none}.tile,.track{transition:none}}
